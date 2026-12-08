@@ -20,15 +20,16 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Core business logic and File I/O storage manager for the Campus Lost & Found System.
- * Uses ArrayList collections, String matching, exception handling, and object serialization.
+ * Core business logic and File I/O storage manager for the Campus Lost & Found
+ * System.
+ * Uses ArrayList collections, String matching, exception handling, and object
+ * serialization.
  */
 public class LostFoundManager {
 
     private static final String DATA_FILE = "data/campus_data.ser";
     private static final Set<String> STOP_WORDS = new HashSet<>(Arrays.asList(
-            "the", "and", "for", "with", "near", "from", "that", "this", "was", "item", "lost", "found"
-    ));
+            "the", "and", "for", "with", "near", "from", "that", "this", "was", "item", "lost", "found"));
 
     private List<User> users = new ArrayList<>();
     private List<Item> items = new ArrayList<>();
@@ -59,22 +60,25 @@ public class LostFoundManager {
     // -------------------------------------------------------------------------
 
     public synchronized User register(String name, String email, String password,
-                                      String role, String usnOrEmpId, String phone) {
+            String role, String usnOrEmpId, String phone) {
         name = safeTrim(name);
         email = safeTrim(email).toLowerCase();
         role = safeTrim(role).toUpperCase();
         usnOrEmpId = safeTrim(usnOrEmpId);
         phone = safeTrim(phone);
 
-        if (name.isEmpty()) throw new IllegalArgumentException("Full name is required.");
+        if (name.isEmpty())
+            throw new IllegalArgumentException("Full name is required.");
         if (!email.contains("@") || !email.contains(".")) {
             throw new IllegalArgumentException("Please enter a valid campus email.");
         }
         if (!role.equals("STUDENT") && !role.equals("FACULTY")) {
             throw new IllegalArgumentException("Role must be STUDENT or FACULTY.");
         }
-        if (usnOrEmpId.isEmpty()) throw new IllegalArgumentException("USN / Employee ID is required.");
-        if (phone.length() < 7) throw new IllegalArgumentException("Valid phone number is required.");
+        if (usnOrEmpId.isEmpty())
+            throw new IllegalArgumentException("USN / Employee ID is required.");
+        if (phone.length() < 7)
+            throw new IllegalArgumentException("Valid phone number is required.");
         if (password == null || password.length() < 6) {
             throw new IllegalArgumentException("Password must be at least 6 characters.");
         }
@@ -107,7 +111,8 @@ public class LostFoundManager {
 
     public synchronized User findUserById(int id) {
         for (User u : users) {
-            if (u.getId() == id) return u;
+            if (u.getId() == id)
+                return u;
         }
         return null;
     }
@@ -117,8 +122,8 @@ public class LostFoundManager {
     // -------------------------------------------------------------------------
 
     public synchronized Item addItem(User reporter, String type, String name, String category,
-                                     String description, String location, String date,
-                                     String imagePath, String question, String answer) {
+            String description, String location, String date,
+            String imagePath, String question, String answer) {
         type = safeTrim(type).toUpperCase();
         name = safeTrim(name);
         category = safeTrim(category);
@@ -135,18 +140,18 @@ public class LostFoundManager {
                 nextItemId++, reporter.getId(), reporter.getName(), type, name,
                 category, description, location, date, imagePath, status,
                 type.equals("FOUND") ? question : "",
-                type.equals("FOUND") ? answer : ""
-        );
+                type.equals("FOUND") ? answer : "");
         items.add(0, item); // newest first
         saveData();
         return item;
     }
 
     public synchronized Item updateItem(int itemId, User requester, String name, String category,
-                                        String description, String location, String date,
-                                        String imagePath, String question, String answer) {
+            String description, String location, String date,
+            String imagePath, String question, String answer) {
         Item item = findItemById(itemId);
-        if (item == null) throw new IllegalArgumentException("Item not found.");
+        if (item == null)
+            throw new IllegalArgumentException("Item not found.");
         if (item.getUserId() != requester.getId() && !requester.getRole().equals("ADMIN")) {
             throw new IllegalArgumentException("You can only edit your own reports.");
         }
@@ -181,7 +186,7 @@ public class LostFoundManager {
     }
 
     public synchronized List<Item> searchItems(String keyword, String category, String location,
-                                               String date, String type, String status) {
+            String date, String type, String status) {
         keyword = safeTrim(keyword).toLowerCase();
         category = safeTrim(category);
         location = safeTrim(location).toLowerCase();
@@ -194,7 +199,8 @@ public class LostFoundManager {
             if (!keyword.isEmpty()) {
                 boolean matchText = item.getName().toLowerCase().contains(keyword)
                         || item.getDescription().toLowerCase().contains(keyword);
-                if (!matchText) continue;
+                if (!matchText)
+                    continue;
             }
             if (!category.isEmpty() && !category.equalsIgnoreCase("All")
                     && !item.getCategory().equalsIgnoreCase(category)) {
@@ -220,14 +226,16 @@ public class LostFoundManager {
     public synchronized List<Item> getItemsByUser(int userId) {
         List<Item> list = new ArrayList<>();
         for (Item item : items) {
-            if (item.getUserId() == userId) list.add(item);
+            if (item.getUserId() == userId)
+                list.add(item);
         }
         return list;
     }
 
     public synchronized Item findItemById(int id) {
         for (Item item : items) {
-            if (item.getId() == id) return item;
+            if (item.getId() == id)
+                return item;
         }
         return null;
     }
@@ -261,7 +269,8 @@ public class LostFoundManager {
             Set<String> foundWords = extractWords(found.getName() + " " + found.getDescription());
             int overlap = 0;
             for (String w : lostWords) {
-                if (foundWords.contains(w)) overlap++;
+                if (foundWords.contains(w))
+                    overlap++;
             }
             if (overlap > 0) {
                 int kwScore = Math.min(30, overlap * 10);
@@ -312,7 +321,8 @@ public class LostFoundManager {
         }
 
         Item item = findItemById(itemId);
-        if (item == null) throw new IllegalArgumentException("Item not found.");
+        if (item == null)
+            throw new IllegalArgumentException("Item not found.");
         if (!item.getType().equals("FOUND") || !item.getStatus().equals("FOUND")) {
             throw new IllegalArgumentException("Only active FOUND items can be claimed.");
         }
@@ -335,8 +345,7 @@ public class LostFoundManager {
         Claim claim = new Claim(
                 nextClaimId++, item.getId(), item.getName(), claimant.getId(),
                 claimant.getName(), claimant.getEmail(), item.getVerificationQuestion(),
-                item.getVerificationAnswer(), answerGiven, "PENDING", now
-        );
+                item.getVerificationAnswer(), answerGiven, "PENDING", now);
         claims.add(0, claim);
         saveData();
         return claim;
@@ -345,7 +354,8 @@ public class LostFoundManager {
     public synchronized List<Claim> getClaimsByUser(int userId) {
         List<Claim> list = new ArrayList<>();
         for (Claim c : claims) {
-            if (c.getClaimantId() == userId) list.add(c);
+            if (c.getClaimantId() == userId)
+                list.add(c);
         }
         return list;
     }
@@ -357,7 +367,8 @@ public class LostFoundManager {
     public synchronized void approveClaim(int claimId, User admin) {
         requireAdmin(admin);
         Claim target = findClaimById(claimId);
-        if (target == null) throw new IllegalArgumentException("Claim not found.");
+        if (target == null)
+            throw new IllegalArgumentException("Claim not found.");
         if (!target.getStatus().equals("PENDING")) {
             throw new IllegalArgumentException("Only PENDING claims can be approved.");
         }
@@ -379,7 +390,8 @@ public class LostFoundManager {
     public synchronized void rejectClaim(int claimId, User admin) {
         requireAdmin(admin);
         Claim target = findClaimById(claimId);
-        if (target == null) throw new IllegalArgumentException("Claim not found.");
+        if (target == null)
+            throw new IllegalArgumentException("Claim not found.");
         if (!target.getStatus().equals("PENDING")) {
             throw new IllegalArgumentException("Only PENDING claims can be rejected.");
         }
@@ -390,7 +402,8 @@ public class LostFoundManager {
     public synchronized void markAsReturned(int itemId, User admin) {
         requireAdmin(admin);
         Item item = findItemById(itemId);
-        if (item == null) throw new IllegalArgumentException("Item not found.");
+        if (item == null)
+            throw new IllegalArgumentException("Item not found.");
         if (item.getStatus().equals("RETURNED")) {
             throw new IllegalArgumentException("Item is already marked RETURNED.");
         }
@@ -414,14 +427,18 @@ public class LostFoundManager {
     // -------------------------------------------------------------------------
 
     private void validateItemFields(String type, String name, String category, String description,
-                                    String location, String date, String question, String answer) {
+            String location, String date, String question, String answer) {
         if (!type.equals("LOST") && !type.equals("FOUND")) {
             throw new IllegalArgumentException("Type must be LOST or FOUND.");
         }
-        if (name.isEmpty()) throw new IllegalArgumentException("Item name is required.");
-        if (category.isEmpty()) throw new IllegalArgumentException("Category is required.");
-        if (description.isEmpty()) throw new IllegalArgumentException("Description is required.");
-        if (location.isEmpty()) throw new IllegalArgumentException("Location is required.");
+        if (name.isEmpty())
+            throw new IllegalArgumentException("Item name is required.");
+        if (category.isEmpty())
+            throw new IllegalArgumentException("Category is required.");
+        if (description.isEmpty())
+            throw new IllegalArgumentException("Description is required.");
+        if (location.isEmpty())
+            throw new IllegalArgumentException("Location is required.");
         try {
             LocalDate parsed = LocalDate.parse(date);
             if (parsed.isAfter(LocalDate.now())) {
@@ -445,7 +462,8 @@ public class LostFoundManager {
 
     private Claim findClaimById(int id) {
         for (Claim c : claims) {
-            if (c.getId() == id) return c;
+            if (c.getId() == id)
+                return c;
         }
         return null;
     }
@@ -523,7 +541,7 @@ public class LostFoundManager {
         claims.clear();
 
         User admin = new User(nextUserId++, "Campus Admin", "admin@campus.edu",
-                hashPassword("admin123"), "ADMIN", "ADM001", "9876543210");
+                hashPassword("Campusadmin123"), "ADMIN", "ADM001", "9876543210");
         User student = new User(nextUserId++, "Aarav Sharma", "aarav@campus.edu",
                 hashPassword("student123"), "STUDENT", "1CR22CS001", "9876501234");
         User faculty = new User(nextUserId++, "Dr. Priya Nair", "priya@campus.edu",
