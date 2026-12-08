@@ -30,18 +30,6 @@ Frontend assets live in `src/main/resources/web/` (`index.html`, `style.css`, `a
 
 ---
 
-## How to Run Locally
 
-### Option A: IntelliJ IDEA / VS Code
-1. Open the folder `c:\Users\SINCHANA\Downloads\LOSTANDFOUND`.
-2. Run [Main.java](src/main/java/com/campus/lostfound/Main.java).
-3. Your browser opens automatically at **`http://localhost:8080`** (or open it manually in Chrome/Edge).
-
-### Option B: Command Line (Pure JDK 17, No Maven Needed)
-```powershell
-mkdir out
-javac --release 17 -d out src\main\java\com\campus\lostfound\*.java
-java -cp out com.campus.lostfound.Main
-```
 
 
