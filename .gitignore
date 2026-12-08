@@ -1,0 +1,8 @@
+target/
+out/
+.idea/
+*.iml
+data/
+uploads/
+*.class
+*.log

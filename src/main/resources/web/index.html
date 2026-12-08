@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost &amp; Found System</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- AUTH SCREEN (Split Hero + Form) -->
+<div id="auth-view" class="auth-layout">
+    <aside class="auth-hero">
+        <span class="hero-pill">CAMPUS RECOVERY PORTAL</span>
+        <h1>Campus Lost<br>&amp; Found System</h1>
+        <p class="hero-sub">
+            A trusted campus platform for students, faculty, and administrators to report, match, and recover lost belongings.
+        </p>
+
+        <div class="hero-features">
+            <div class="hero-feat">
+                <strong>Weighted Top-5 Matching</strong>
+                <span>Matches lost reports with found items by category, keywords, location &amp; date.</span>
+            </div>
+            <div class="hero-feat">
+                <strong>Question-Verified Claims</strong>
+                <span>Claimants answer the finder's verification question before admin approval.</span>
+            </div>
+            <div class="hero-feat">
+                <strong>Clear Status Lifecycle</strong>
+                <span>Track every item from Lost &rarr; Found &rarr; Claimed &rarr; Returned.</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="auth-main">
+        <!-- Login Card -->
+        <section id="login-card" class="card auth-card">
+            <h2>Welcome back</h2>
+            <p class="muted">Sign in with your campus email and password</p>
+
+            <form id="login-form" class="stack-form">
+                <label>Campus Email
+                    <input type="email" id="login-email" placeholder="name@campus.edu" required>
+                </label>
+                <label>Password
+                    <input type="password" id="login-password" placeholder="Enter password" required>
+                </label>
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+
+            <button type="button" id="show-register-btn" class="btn btn-secondary btn-full">
+                Create New Account
+            </button>
+        </section>
+
+        <!-- Register Card -->
+        <section id="register-card" class="card auth-card hidden">
+            <h2>Create Account</h2>
+            <p class="muted">Register as a Student or Faculty member</p>
+
+            <form id="register-form" class="stack-form">
+                <div class="grid-2">
+                    <label>Full Name
+                        <input type="text" id="reg-name" placeholder="Your full name" required>
+                    </label>
+                    <label>Campus Email
+                        <input type="email" id="reg-email" placeholder="name@campus.edu" required>
+                    </label>
+                </div>
+                <div class="grid-2">
+                    <label>Role
+                        <select id="reg-role">
+                            <option value="STUDENT">STUDENT</option>
+                            <option value="FACULTY">FACULTY</option>
+                        </select>
+                    </label>
+                    <label><span id="reg-id-label">USN</span>
+                        <input type="text" id="reg-id" placeholder="e.g. 1CR22CS001" required>
+                    </label>
+                </div>
+                <div class="grid-2">
+                    <label>Phone Number
+                        <input type="text" id="reg-phone" placeholder="10-digit number" required>
+                    </label>
+                    <label>Password (min 6 chars)
+                        <input type="password" id="reg-password" required>
+                    </label>
+                </div>
+                <div class="row-actions">
+                    <button type="button" id="show-login-btn" class="btn btn-secondary">Back to Sign In</button>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<!-- MAIN APP WORKSPACE -->
+<div id="app-view" class="app-layout hidden">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-title">Campus Lost &amp; Found</div>
+            <span id="sidebar-role" class="role-pill">STUDENT PORTAL</span>
+        </div>
+
+        <div class="nav-label">NAVIGATION</div>
+        <nav id="sidebar-nav" class="nav-list"></nav>
+
+        <div class="sidebar-footer">
+            <div class="user-chip">
+                <div id="user-avatar" class="avatar">U</div>
+                <div>
+                    <div id="user-name" class="user-name">User</div>
+                    <div id="user-id-text" class="user-sub">ID</div>
+                </div>
+            </div>
+            <button id="logout-btn" class="btn btn-logout btn-full">Sign Out</button>
+        </div>
+    </aside>
+
+    <div class="workspace">
+        <header class="topbar">
+            <h2 id="page-title">Dashboard</h2>
+            <button id="refresh-btn" class="btn btn-secondary">Refresh Data</button>
+        </header>
+
+        <main class="content">
+            <!-- OVERVIEW TAB -->
+            <section id="sec-overview" class="section">
+                <div class="card welcome-card">
+                    <div>
+                        <h3 id="welcome-heading">Welcome back!</h3>
+                        <p id="welcome-sub" class="muted"></p>
+                    </div>
+                    <div id="quick-report-btns" class="row-actions">
+                        <button class="btn btn-primary" onclick="switchSection('lost')">+ Report Lost</button>
+                        <button class="btn btn-secondary" onclick="switchSection('found')">+ Report Found</button>
+                    </div>
+                </div>
+
+                <div id="stats-grid" class="stats-grid"></div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Campus Activity</h3>
+                        <button class="btn btn-secondary btn-sm" onclick="switchSection('search')">Browse All &rarr;</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                            </thead>
+                            <tbody id="recent-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEARCH & BROWSE TAB -->
+            <section id="sec-search" class="section hidden">
+                <div class="card filter-bar">
+                    <input type="text" id="f-keyword" placeholder="Search name or description...">
+                    <select id="f-category">
+                        <option value="All">All Categories</option>
+                    </select>
+                    <input type="text" id="f-location" placeholder="Location...">
+                    <input type="date" id="f-date" title="Filter by date">
+                    <select id="f-type">
+                        <option value="ALL">All Types</option>
+                        <option value="LOST">LOST</option>
+                        <option value="FOUND">FOUND</option>
+                    </select>
+                    <select id="f-status">
+                        <option value="ALL">All Statuses</option>
+                        <option value="LOST">LOST</option>
+                        <option value="FOUND">FOUND</option>
+                        <option value="CLAIMED">CLAIMED</option>
+                        <option value="RETURNED">RETURNED</option>
+                    </select>
+                    <button id="search-btn" class="btn btn-primary">Search</button>
+                    <button id="reset-search-btn" class="btn btn-secondary">Reset</button>
+                </div>
+
+                <div class="split-content">
+                    <div class="card table-card">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Type</th>
+                                    <th>Item Name</th>
+                                    <th>Category</th>
+                                    <th>Location</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody id="search-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="search-detail" class="card detail-card"></div>
+                </div>
+            </section>
+
+            <!-- REPORT LOST / FOUND TAB -->
+            <section id="sec-report" class="section hidden">
+                <div class="card form-card">
+                    <h3 id="report-heading">Report a Lost Item</h3>
+                    <p id="report-sub" class="muted"></p>
+
+                    <form id="report-form" class="stack-form">
+                        <input type="hidden" id="rep-type" value="LOST">
+                        <div class="grid-2">
+                            <label>Item Name *
+                                <input type="text" id="rep-name" placeholder="e.g. Blue Wildcraft Backpack" required>
+                            </label>
+                            <label>Category *
+                                <select id="rep-category"></select>
+                            </label>
+                        </div>
+                        <div class="grid-2">
+                            <label><span id="rep-loc-label">Last-Seen Location *</span>
+                                <input type="text" id="rep-location" placeholder="e.g. Central Library" required>
+                            </label>
+                            <label>Date *
+                                <input type="date" id="rep-date" required>
+                            </label>
+                        </div>
+                        <label>Description *
+                            <textarea id="rep-desc" rows="3" placeholder="Color, brand, distinguishing marks..." required></textarea>
+                        </label>
+
+                        <div id="rep-verify-group" class="grid-2 hidden">
+                            <label>Verification Question * (for owner proof)
+                                <input type="text" id="rep-question" placeholder="e.g. What sticker is inside the lid?">
+                            </label>
+                            <label>Verification Answer *
+                                <input type="text" id="rep-answer" placeholder="Exact expected answer">
+                            </label>
+                        </div>
+
+                        <label>Optional Photo
+                            <input type="file" id="rep-image" accept="image/*">
+                        </label>
+                        <img id="rep-preview" class="upload-preview hidden" alt="Preview">
+
+                        <div class="row-actions right">
+                            <button type="reset" class="btn btn-secondary" onclick="clearReportPreview()">Reset</button>
+                            <button type="submit" id="rep-submit-btn" class="btn btn-primary">Submit Report</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- MY REPORTS & CLAIMS TAB -->
+            <section id="sec-my" class="section hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>My Posted Reports</h3>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Item Name</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody id="my-items-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>My Submitted Claims</h3>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Claim ID</th>
+                                <th>Item Name</th>
+                                <th>Verification Question</th>
+                                <th>Your Answer</th>
+                                <th>Status</th>
+                                <th>Submitted</th>
+                            </tr>
+                            </thead>
+                            <tbody id="my-claims-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN: MANAGE CLAIMS TAB -->
+            <section id="sec-admin-claims" class="section hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Manage Ownership Claims</h3>
+                        <select id="admin-claim-filter">
+                            <option value="PENDING">Pending Only</option>
+                            <option value="ALL">All Claims</option>
+                            <option value="APPROVED">Approved</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Item</th>
+                                <th>Claimant</th>
+                                <th>Question</th>
+                                <th>Answer Given</th>
+                                <th>Expected</th>
+                                <th>Status</th>
+                                <th>Decision</th>
+                            </tr>
+                            </thead>
+                            <tbody id="admin-claims-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN: MANAGE REPORTS TAB -->
+            <section id="sec-admin-reports" class="section hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Manage All Campus Reports</h3>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Reporter</th>
+                                <th>Status</th>
+                                <th>Admin Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody id="admin-reports-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-box card">
+        <div class="modal-head">
+            <h3 id="modal-title">Modal</h3>
+            <button id="modal-close" class="btn btn-secondary btn-sm">&times;</button>
+        </div>
+        <div id="modal-body"></div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
