@@ -4,7 +4,7 @@ A lightweight, syllabus-friendly **Java 17** micro-project using **zero external
 
 ---
 
-## Java Files (Only 6 Files — Ready for Project Report)
+## Java Files 
 
 ```text
 src/main/java/com/campus/lostfound/
@@ -20,7 +20,7 @@ Frontend assets live in `src/main/resources/web/` (`index.html`, `style.css`, `a
 
 ---
 
-## Core Java Concepts Used (Syllabus Mapping)
+## Core Java Concepts Used 
 - **Classes, Objects & Encapsulation:** `User`, `Item`, `Claim` with private fields, constructors, getters/setters.
 - **Collections:** `ArrayList`, `HashMap`, `HashSet`, `ConcurrentHashMap`.
 - **String Handling:** Keyword tokenization (`split`, `toLowerCase`, `contains`) for search & Top-5 Lost–Found matching.
@@ -44,21 +44,4 @@ javac --release 17 -d out src\main\java\com\campus\lostfound\*.java
 java -cp out com.campus.lostfound.Main
 ```
 
----
 
-## Demo Accounts (Seeded Automatically)
-
-| Role    | Email              | Password     |
-|---------|--------------------|--------------|
-| Admin   | `admin@campus.edu` | `admin123`   |
-| Student | `aarav@campus.edu` | `student123` |
-| Faculty | `priya@campus.edu` | `faculty123` |
-
----
-
-## How to Deploy Online for Free (e.g., Render.com)
-
-1. Push this project folder to a **GitHub** repository.
-2. Go to [render.com](https://render.com) → **New + → Web Service** → connect your GitHub repo.
-3. Choose **Runtime: Docker** (Render automatically detects the included `Dockerfile`).
-4. Click **Deploy Web Service** — Render builds the image and gives you a live `https://...onrender.com` URL to share or present!
