@@ -290,6 +290,9 @@ async function loadSearch() {
 }
 
 function renderStepper(status) {
+    if (status === "RESOLVED") {
+        return `<span class="done">LOST</span> &rarr; <span class="curr">&#9679; RESOLVED</span>`;
+    }
     const steps = ["LOST", "FOUND", "CLAIMED", "RETURNED"];
     const currIdx = steps.indexOf(status);
     return steps.map((s, idx) => {
@@ -482,8 +485,9 @@ async function loadMySection() {
                 <td>${esc(i.date)}</td>
                 <td><span class="pill pill-${i.status}">${i.status}</span></td>
                 <td class="row-actions">
-                    ${i.status !== "RETURNED" ? `<button class="btn btn-secondary btn-sm" onclick='openEditModal(${JSON.stringify(i)})'>Edit</button>` : ""}
+                    ${i.status !== "RETURNED" && i.status !== "RESOLVED" ? `<button class="btn btn-secondary btn-sm" onclick='openEditModal(${JSON.stringify(i)})'>Edit</button>` : ""}
                     ${i.type === "LOST" && i.status === "LOST" ? `<button class="btn btn-primary btn-sm" onclick='openMatches(${i.id}, "${esc(i.name)}")'>Matches</button>` : ""}
+                    ${i.type === "LOST" && i.status === "LOST" ? `<button class="btn btn-success btn-sm" onclick="resolveLost(${i.id}, false)">Mark Resolved</button>` : ""}
                 </td>
             </tr>
         `).join("")
@@ -497,7 +501,11 @@ async function loadMySection() {
                 <td>${esc(c.question)}</td>
                 <td>${esc(c.answerGiven)}</td>
                 <td><span class="pill pill-${c.status}">${c.status}</span></td>
-                <td>${esc(c.createdAt)}</td>
+                <td>
+                    ${c.status === "APPROVED"
+                        ? `<strong>${esc(c.finderName)}</strong><br><span class="muted">${esc(c.finderPhone)} &bull; ${esc(c.finderEmail)}<br>Collect via Finder / Campus Desk (${esc(c.itemLocation)})</span>`
+                        : (c.status === "PENDING" ? `<span class="muted">Awaiting Admin approval</span>` : `<span class="muted">-</span>`)}
+                </td>
             </tr>
         `).join("")
         : `<tr><td colspan="6" class="muted">No claims submitted yet.</td></tr>`;
@@ -602,11 +610,23 @@ async function loadAdminReports() {
             <td>${esc(i.reporterName)}</td>
             <td><span class="pill pill-${i.status}">${i.status}</span></td>
             <td class="row-actions">
-                ${i.status !== "RETURNED" ? `<button class="btn btn-success btn-sm" onclick="markReturned(${i.id})">Mark Returned</button>` : ""}
+                ${i.type === "FOUND" && i.status !== "RETURNED" ? `<button class="btn btn-success btn-sm" onclick="markReturned(${i.id})">Mark Returned</button>` : ""}
+                ${i.type === "LOST" && i.status === "LOST" ? `<button class="btn btn-primary btn-sm" onclick="resolveLost(${i.id}, true)">Mark Resolved</button>` : ""}
                 <button class="btn btn-danger btn-sm" onclick="deleteReport(${i.id})">Delete</button>
             </td>
         </tr>
     `).join("");
+}
+
+async function resolveLost(itemId, isAdminView) {
+    try {
+        await api("/api/items/resolve", "POST", { itemId: String(itemId) });
+        toast("Lost report marked as RESOLVED.");
+        if (isAdminView) loadAdminReports();
+        else loadMySection();
+    } catch (err) {
+        toast(err.message, true);
+    }
 }
 
 async function markReturned(itemId) {

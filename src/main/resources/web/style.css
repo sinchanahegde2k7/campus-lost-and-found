@@ -208,6 +208,7 @@ tbody tr.selected { background: #e6f4f1; }
 .pill-FOUND { background: #e0f2fe; color: var(--info); }
 .pill-CLAIMED, .pill-PENDING { background: #fef3c7; color: var(--warn); }
 .pill-RETURNED, .pill-APPROVED { background: #dcfce7; color: var(--success); }
+.pill-RESOLVED { background: #e2e8f0; color: #475569; }
 
 /* Search Split */
 .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 14px 16px; }

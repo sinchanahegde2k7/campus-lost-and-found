@@ -47,6 +47,7 @@ public class WebServer {
         server.createContext("/api/me", ex -> handleApi(ex, this::handleMe));
         server.createContext("/api/stats", ex -> handleApi(ex, this::handleStats));
         server.createContext("/api/items/update", ex -> handleApi(ex, this::handleUpdateItem));
+        server.createContext("/api/items/resolve", ex -> handleApi(ex, this::handleResolveItem));
         server.createContext("/api/items", ex -> handleApi(ex, this::handleItems));
         server.createContext("/api/my-items", ex -> handleApi(ex, this::handleMyItems));
         server.createContext("/api/matches", ex -> handleApi(ex, this::handleMatches));
@@ -122,10 +123,10 @@ public class WebServer {
     private void handleStats(HttpExchange ex) throws IOException {
         User user = requireSession(ex);
         List<Item> all = manager.searchItems("", "All", "", "", "ALL", "ALL");
-        long lost = all.stream().filter(i -> i.getStatus().equals("LOST")).count();
-        long found = all.stream().filter(i -> i.getStatus().equals("FOUND")).count();
+        long lost = all.stream().filter(i -> i.getType().equals("LOST") && i.getStatus().equals("LOST")).count();
+        long found = all.stream().filter(i -> i.getType().equals("FOUND") && i.getStatus().equals("FOUND")).count();
         long claimed = all.stream().filter(i -> i.getStatus().equals("CLAIMED")).count();
-        long returned = all.stream().filter(i -> i.getStatus().equals("RETURNED")).count();
+        long returned = all.stream().filter(i -> i.getType().equals("FOUND") && i.getStatus().equals("RETURNED")).count();
         int myReports = manager.getItemsByUser(user.getId()).size();
         long pendingClaims = manager.getAllClaims().stream().filter(c -> c.getStatus().equals("PENDING")).count();
 
@@ -235,6 +236,13 @@ public class WebServer {
         User user = requireSession(ex);
         Map<String, String> body = parseFormBody(ex);
         manager.markAsReturned(Integer.parseInt(body.get("itemId")), user);
+        sendJson(ex, 200, "{\"ok\":true}");
+    }
+
+    private void handleResolveItem(HttpExchange ex) throws IOException {
+        User user = requireSession(ex);
+        Map<String, String> body = parseFormBody(ex);
+        manager.markAsResolved(Integer.parseInt(body.get("itemId")), user);
         sendJson(ex, 200, "{\"ok\":true}");
     }
 
@@ -402,13 +410,31 @@ public class WebServer {
     }
 
     private String claimToJson(Claim c) {
+        String finderName = "";
+        String finderEmail = "";
+        String finderPhone = "";
+        String itemLocation = "";
+        if ("APPROVED".equals(c.getStatus())) {
+            Item item = manager.findItemById(c.getItemId());
+            if (item != null) {
+                itemLocation = item.getLocation();
+                User finder = manager.findUserById(item.getUserId());
+                if (finder != null) {
+                    finderName = finder.getName();
+                    finderEmail = finder.getEmail();
+                    finderPhone = finder.getPhone();
+                }
+            }
+        }
         return String.format(
                 "{\"id\":%d,\"itemId\":%d,\"itemName\":\"%s\",\"claimantName\":\"%s\","
                         + "\"claimantEmail\":\"%s\",\"question\":\"%s\",\"expectedAnswer\":\"%s\","
-                        + "\"answerGiven\":\"%s\",\"status\":\"%s\",\"createdAt\":\"%s\"}",
+                        + "\"answerGiven\":\"%s\",\"status\":\"%s\",\"createdAt\":\"%s\","
+                        + "\"finderName\":\"%s\",\"finderEmail\":\"%s\",\"finderPhone\":\"%s\",\"itemLocation\":\"%s\"}",
                 c.getId(), c.getItemId(), esc(c.getItemName()), esc(c.getClaimantName()),
                 esc(c.getClaimantEmail()), esc(c.getQuestion()), esc(c.getExpectedAnswer()),
-                esc(c.getAnswerGiven()), esc(c.getStatus()), esc(c.getCreatedAt())
+                esc(c.getAnswerGiven()), esc(c.getStatus()), esc(c.getCreatedAt()),
+                esc(finderName), esc(finderEmail), esc(finderPhone), esc(itemLocation)
         );
     }
 

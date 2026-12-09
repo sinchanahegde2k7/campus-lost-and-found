@@ -404,10 +404,28 @@ public class LostFoundManager {
         Item item = findItemById(itemId);
         if (item == null)
             throw new IllegalArgumentException("Item not found.");
+        if (!item.getType().equals("FOUND")) {
+            throw new IllegalArgumentException(
+                    "Only FOUND items can be marked RETURNED. Mark matching LOST posts as RESOLVED.");
+        }
         if (item.getStatus().equals("RETURNED")) {
             throw new IllegalArgumentException("Item is already marked RETURNED.");
         }
         item.setStatus("RETURNED");
+        saveData();
+    }
+
+    public synchronized void markAsResolved(int itemId, User requester) {
+        Item item = findItemById(itemId);
+        if (item == null)
+            throw new IllegalArgumentException("Item not found.");
+        if (!item.getType().equals("LOST")) {
+            throw new IllegalArgumentException("Only LOST reports can be marked RESOLVED.");
+        }
+        if (item.getUserId() != requester.getId() && !requester.getRole().equals("ADMIN")) {
+            throw new IllegalArgumentException("Only the reporter or Admin can close this lost report.");
+        }
+        item.setStatus("RESOLVED");
         saveData();
     }
 
